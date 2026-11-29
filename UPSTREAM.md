@@ -7,6 +7,7 @@
 | 上游仓库 | https://github.com/OpenEPaperLink/OpenEPaperLink |
 | 用于 PR 的 fork | https://github.com/hexesdesu/OpenEPaperLink |
 | 上游基线 commit | `ffe29875` |
+| YellowAP 固件基线 | 上游 release `3.01`（2026-11-26） |
 | 导入的 fork 修复 | `a15dc6cd`（ZBS243 自动刷机修复） |
 | 导入的 fork 配置 | `f8ce16d6`（S2_CN 编译环境） |
 
@@ -69,6 +70,16 @@ bash scripts/build_s2_cn.sh
 - `ESP32_AP-Flasher/wwwroot/ota.js`：批量更新 tagtype 使用 OEPL-CN / `main`
 
 这些改动属于下游发行定制，不建议回传上游。
+
+## release 与 YellowAP 固件
+
+- YellowAP / S3+C6 Nano 固件取自上游 release `3.01`，MD5 已校验，未使用未发布的 master 构建。
+- 本仓库 release 地址为 `https://api.github.com/repos/hexesdesu/OEPL-CN/releases`，默认 release tag 为 `cn-3.01-yellow-r1`。
+- `ota.js` 中原本硬编码的 `/master/binaries/...` 和 `/tree/master/binaries/...` 已改为 `/main/...`。
+- `binaries/ESP32-C6/` 和 `binaries/YellowAP/` 不在 `sync_upstream.sh` 白名单内，后续同步不会覆盖。
+- 价签固件 OTA 仍显式使用上游 `OpenEPaperLink/OpenEPaperLink/master/binaries/Tag/`，因为本仓库已裁剪 `binaries/Tag`。
+
+详见 [docs/YELLOWAP.md](docs/YELLOWAP.md)。
 
 ## PR 策略
 

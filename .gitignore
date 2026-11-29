@@ -38,6 +38,8 @@ $PROJECT_DIR/
 # OEPL-CN: 发布固件和 ZBS243 AP 固件需要入库
 !firmware/*.bin
 !binaries/ZBS-AP/*.bin
+!binaries/YellowAP/*.bin
+!binaries/ESP32-C6/*.bin
 !ESP32_AP-Flasher/data/AP_FW_Pack.bin
 
 # 本地构建产物

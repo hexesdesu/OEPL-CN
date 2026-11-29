@@ -861,8 +861,10 @@ $('#cfgautoupdate').onclick = async function () {
 	formData.append("mac", mac);
 	formData.append("alias", $('#cfgalias').value);
 
-	var repo = apConfig.repo || 'hexesdesu/OEPL-CN';
-	var infourl = "https://raw.githubusercontent.com/" + repo + "/master/binaries/Tag/tagotaversions.json";
+	// Tag OTA is intentionally sourced from upstream: OEPL-CN only keeps the
+	// trimmed tagtype definitions and AP releases, not the full tag firmware set.
+	const tagFwRepo = 'OpenEPaperLink/OpenEPaperLink';
+	var infourl = "https://raw.githubusercontent.com/" + tagFwRepo + "/master/binaries/Tag/tagotaversions.json";
 	var info = "";
 	await fetch(infourl, { method: 'GET' }).then(await function (response) { return response.json(); }).then(await function (json) { info = json; });
 	var tagtype = hwTypeHex($('#tag' + mac).dataset.hwtype);
@@ -888,7 +890,7 @@ $('#cfgautoupdate').onclick = async function () {
 
 		var fullFilename = name + "_" + version + ".bin";
 		var filepath = "/" + fullFilename;
-		var binurl = "https://raw.githubusercontent.com/" + repo + "/master/binaries/Tag/" + fullFilename;
+		var binurl = "https://raw.githubusercontent.com/" + tagFwRepo + "/master/binaries/Tag/" + fullFilename;
 		var url = "check_file?path=" + encodeURIComponent(filepath);
 		var response = await fetch(url);
 		if (response.ok) {

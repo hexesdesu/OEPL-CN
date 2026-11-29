@@ -307,10 +307,10 @@ export async function initUpdate() {
         }
         {
             const Url = "https://raw.githubusercontent.com/" + repo +
-                "/master/binaries/" + t.dir + "/firmware_" + t.short + ".json";
+                "/main/binaries/" + t.dir + "/firmware_" + t.short + ".json";
             const tableRow = document.createElement('tr');
             tableRow.innerHTML =
-                `<td>${t.name} from <a href="https://github.com/${repo}/tree/master/binaries/${t.dir}/" ` +
+                `<td>${t.name} from <a href="https://github.com/${repo}/tree/main/binaries/${t.dir}/" ` +
                 `target="_new">repo</a></td>` +
                 `<td><button type="button" onclick="otamodule.updateC6H2('${Url}'${arg})">Flash</button></td>`;
             table2.appendChild(tableRow);

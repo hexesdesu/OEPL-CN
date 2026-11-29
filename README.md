@@ -14,6 +14,8 @@
 | 类别 | 型号 / 配置 | 状态 | 说明 |
 |---|---|---|---|
 | AP | ESP32-S2 Mini + ZBS243 射频（`S2_CN`） | 支持，默认 | 3.00 WebUI、无 OTA、4MB flash |
+| AP | YellowAP（ESP32-S3 + ESP32-C6） | 支持 | 上游 3.01 固件已同步，S3 app + C6 radio 均可从本仓库 OTA |
+| AP | ESP32-S3 + C6 Nano AP | 支持 | 上游 3.01 的 `ESP32_S3_C6_NANO_AP` 固件一并同步 |
 | AP | C6 / H2 Mini AP | 预留 | 默认不编译，配置可从 `docs/platformio.upstream.ini` 恢复 |
 | 价签 | ZBS243 | 支持 | AP 端 `AP_FW_Pack.bin` 已内置，自动刷机修复已合入 |
 | 价签 | TLSR8359 | 暂未纳入 | 待验证，见 `docs/SUPPORT_MATRIX.md` |
@@ -32,10 +34,13 @@ OEPL-CN/
 ├─ ARM_Tag_FW/           # 保留的价签/AP 辅助固件源码
 ├─ Tag_Flasher/          # 价签烧录工具
 ├─ binaries/ZBS-AP/      # ZBS243 AP 固件
+├─ binaries/YellowAP/    # 上游 3.01 YellowAP S3/S3+C6 Nano 固件
+├─ binaries/ESP32-C6/    # C6 radio 固件与 manifest
 ├─ firmware/             # 已编译好的 S2_CN 发布固件
+├─ releases/             # OEPL-CN release 元数据
 ├─ patches/              # 可回传上游的补丁
 ├─ docs/                 # 中文文档与完整上游配置备份
-├─ scripts/              # 同步和构建脚本
+├─ scripts/              # 同步、构建与 release 元数据脚本
 └─ UPSTREAM.md           # 上游基线与同步策略
 ```
 
@@ -56,6 +61,14 @@ OEPL-CN/
 | `README_烧录说明.txt` | 详细烧录步骤与偏移 |
 
 刷机前请先阅读 `firmware/README_烧录说明.txt`。
+
+YellowAP / S3+C6 Nano AP 使用本仓库的 GitHub Release：
+
+- Release：`cn-3.01-yellow-r1`
+- S3 app：`binaries/YellowAP/ESP32_S3_16_8_YELLOW_AP.bin`
+- S3+C6 Nano app：`binaries/YellowAP/ESP32_S3_C6_NANO_AP.bin`
+- C6 radio 固件：`binaries/ESP32-C6/`（WebUI 自动生成更新地址）
+- 说明：[docs/YELLOWAP.md](docs/YELLOWAP.md)
 
 ---
 
@@ -80,7 +93,8 @@ bash scripts/build_s2_cn.sh
 
 - 上游项目：<https://github.com/OpenEPaperLink/OpenEPaperLink>
 - 用于 PR 的 fork：<https://github.com/hexesdesu/OpenEPaperLink>
-- 本仓库上游基线：`ffe29875`
+- 本仓库源码基线：`ffe29875`
+- YellowAP / S3+C6 Nano 固件基线：上游 release `3.01`，未使用未发布的 master 构建
 - 本仓库导入了以下 fork 提交的结果：
   - `a15dc6cd`：修复 ZBS243 AP 自动刷机 `failed to connect`
   - `f8ce16d6`：添加 S2_CN 编译环境
@@ -93,7 +107,8 @@ bash scripts/build_s2_cn.sh
 
 - 无 OTA：S2_CN 使用单 app 分区，升级需要重新烧录。
 - TLSR8359 暂未纳入支持矩阵。
-- C6/H2 AP 保留为可恢复配置，但不在默认编译目标里。
+- C6/H2 AP 保留为可恢复配置，但 YellowAP 直接使用上游 3.01 发布固件，未在本仓库重新编译。
+- 价签 OTA（`binaries/Tag`）仍在 WebUI 中显式指向上游，避免本仓库的精简清单导致 404。
 - 上游更新后需要手动同步白名单文件，不能盲目整仓合并。
 
 ---

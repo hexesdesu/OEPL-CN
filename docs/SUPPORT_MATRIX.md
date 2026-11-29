@@ -5,6 +5,8 @@
 | AP | 编译环境 | 状态 | 备注 |
 |---|---|---|---|
 | ESP32-S2 Mini + ZBS243 | `S2_CN` | 支持 | 默认发行版；3.00 WebUI；无 OTA；4MB flash |
+| YellowAP（S3 + C6 radio） | 上游 `ESP32_S3_16_8_YELLOW_AP` | 支持 | 使用上游 3.01 发布固件，见 `docs/YELLOWAP.md` |
+| ESP32-S3 + C6 Nano AP | 上游 `ESP32_S3_C6_NANO_AP` | 支持 | 使用上游 3.01 发布固件，见 `docs/YELLOWAP.md` |
 | ESP32-C6 Mini AP | 上游 env | 预留 | 默认不编译，配置见 `platformio.upstream.ini` |
 | ESP32-H2 Mini AP | 上游 env | 预留 | 默认不编译，配置见 `platformio.upstream.ini` |
 | S3 / T-Panel / 4 寸屏 AP | 上游 env | 未纳入 | 与本发行版定位无关 |
@@ -55,5 +57,5 @@ ZBS243 价签上的 NFC 是 NTAG I²C 芯片，手机“碰一碰”读取的是
 | ConfigMode / 段码屏 | 保留 | `F0`、`FA` |
 | Chroma / Gicisky / GFSK / TFT / 示例 | 移除 | 共删除 40 项 |
 
-完整清单和原因见 [TAG_TYPES.md](TAG_TYPES.md)。
+完整清单和原因见 [TAG_TYPES.md](TAG_TYPES.md)。tagtype 与 AP release 的默认 repo 均为 `hexesdesu/OEPL-CN`；价签固件 OTA 仍显式指向上游，详见 [YELLOWAP.md](YELLOWAP.md)。
 

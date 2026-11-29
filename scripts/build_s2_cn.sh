@@ -13,6 +13,7 @@ fi
 echo "使用 PlatformIO: $PIO"
 echo "项目目录: $PROJECT"
 
+python "$PROJECT/gzip_wwwfiles.py"
 "$PIO" run -e S2_CN --project-dir "$PROJECT"
 "$PIO" run -e S2_CN -t buildfs --project-dir "$PROJECT"
 
