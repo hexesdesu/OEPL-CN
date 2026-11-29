@@ -9,6 +9,8 @@
 | ESP32-S3 + C6 Nano AP | `ESP32_S3_C6_NANO_AP` | 支持 | 环境已恢复并编译通过；发布固件为上游 3.01，见 `docs/YELLOWAP.md` |
 | ESP32-C6 Mini AP | 上游 env | 预留 | 默认不编译，配置见 `platformio.upstream.ini` |
 | ESP32-H2 Mini AP | 上游 env | 预留 | 默认不编译，配置见 `platformio.upstream.ini` |
+| S3 USB Dongle N16R8（BLE_ONLY） | `Dongle_S3_096_BLE_ONLY` | 支持（源码） | 无射频、纯 BLE 下发；可本地编译，暂不发布固件，见 `docs/S3USB_DONGLE.md` |
+| S3 USB Dongle N16R8（C6/H2/TLSR 外挂） | `Dongle_S3_096_C6` 预留 | 预留 | 引脚契约已写入 ini 注释，等载板实现并验证后启用 |
 | S3 / T-Panel / 4 寸屏 AP | 上游 env | 未纳入 | 与本发行版定位无关 |
 
 ## 价签

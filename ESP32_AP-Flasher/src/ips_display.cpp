@@ -12,12 +12,19 @@
 
 #include "ips_display.h"
 
+// Overridable from platformio.ini: some boards wire the backlight to a different
+// GPIO (or not at all), and GPIO8 (YELLOW_SENSE) may be used by the display itself.
+// TFT_BACKLIGHT = -1 disables backlight control entirely (backlight tied to 3V3/GND).
+#ifndef YELLOW_SENSE
 #define YELLOW_SENSE 8  // sense AP hardware
+#endif
 
+#ifndef TFT_BACKLIGHT
 #ifdef HAS_ELECROW_ADV_2_8
 #define TFT_BACKLIGHT 38
 #else
 #define TFT_BACKLIGHT 14
+#endif
 #endif
 
 TFT_eSPI tft2 = TFT_eSPI();
@@ -474,12 +481,16 @@ void yellow_ap_display_init(void) {
 #ifdef HAS_ELECROW_C6
     YellowSense = 0;
 #else
+#if YELLOW_SENSE >= 0
     pinMode(YELLOW_SENSE, INPUT_PULLDOWN);
     vTaskDelay(100 / portTICK_PERIOD_MS);
     if (digitalRead(YELLOW_SENSE) == HIGH) YellowSense = 1;
 #endif
+#endif
+#if TFT_BACKLIGHT >= 0
     pinMode(TFT_BACKLIGHT, OUTPUT);
     digitalWrite(TFT_BACKLIGHT, LOW);
+#endif
 
     tft2.init();
 #ifdef ST7735_NANO_TLSR
@@ -493,6 +504,7 @@ void yellow_ap_display_init(void) {
     tft2.setTextColor(TFT_WHITE);
     tftLogscreen = true;
 
+#if TFT_BACKLIGHT >= 0
 #if ESP_ARDUINO_VERSION_MAJOR == 2
     ledcSetup(1, 5000, 8);
     ledcAttachPin(TFT_BACKLIGHT, 1);
@@ -504,6 +516,7 @@ void yellow_ap_display_init(void) {
     ledcAttachChannel(TFT_BACKLIGHT, 5000, 8, 1);
     ledcWriteChannel(1, config.tft);
     if (tft2.width() == 160) ledcOutputInvert(TFT_BACKLIGHT, true);
+#endif
 #endif
 #endif
     touch_init();

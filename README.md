@@ -16,6 +16,8 @@
 | AP | ESP32-S2 Mini + ZBS243 射频（`S2_CN`） | 支持，默认 | 3.00 WebUI、无 OTA、4MB flash |
 | AP | YellowAP（ESP32-S3 + ESP32-C6） | 支持 | S3 编译环境已恢复；上游 3.01 固件与 C6 radio 均可从本仓库 OTA |
 | AP | ESP32-S3 + C6 Nano AP | 支持 | `ESP32_S3_C6_NANO_AP` 编译环境已恢复，3.01 固件一并同步 |
+| AP | S3 USB Dongle N16R8（BLE_ONLY） | 支持（源码） | 纯 BLE 下发，可本地编译；暂不发布固件，见 `docs/S3USB_DONGLE.md` |
+| AP | S3 USB Dongle 外挂 C6 / H2 / TLSR | 预留 | 引脚契约已写入 ini 注释，等载板实现并验证后启用 |
 | AP | C6 / H2 Mini AP | 预留 | 默认不编译，配置可从 `docs/platformio.upstream.ini` 恢复 |
 | 价签 | ZBS243 | 支持 | AP 端 `AP_FW_Pack.bin` 已内置，自动刷机修复已合入 |
 | 价签 | TLSR8359 | 暂未纳入 | 待验证，见 `docs/SUPPORT_MATRIX.md` |

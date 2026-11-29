@@ -16,7 +16,7 @@
 | `binaries/YellowAP/` | 上游 3.01 YellowAP / S3+C6 Nano 固件 |
 | `binaries/ESP32-C6/` | C6 radio 固件与 manifest，供 WebUI 更新使用 |
 | `firmware/` | 已编译的发布固件，以及 `binaries.json` / `filesystem.json` / `files.json` release 元数据 |
-| `patches/` | 可回传上游的补丁 |
+| `patches/` | 可回传上游的补丁（含 `s3usb-dongle-backlight.patch`：让背光/检测脚可覆盖） |
 | `resources/` | WebUI/字体等构建资源 |
 | `oepl-*.h`、`tag_types.h` | OEPL 协议与价签定义，必须保留 |
 | `genfilelist.py` | 构建辅助脚本 |
@@ -41,7 +41,11 @@
 
 ## 特别说明
 
-- `ESP32_AP-Flasher/platformio.ini` 当前包含 `[env]`、`S2_CN`、两个 S3 环境（YellowAP / S3+C6 Nano）以及 C5 各环境。
+- `ESP32_AP-Flasher/platformio.ini` 当前包含 `[env]`、`S2_CN`、两个 S3 环境（YellowAP / S3+C6 Nano）、
+  C5 各环境，以及 S3 USB Dongle N16R8 的 `Dongle_S3_096_BLE_ONLY`（启用）与 C6/H2/TLSR 预留块（注释）。
+- S3 USB Dongle 的接线、编译、发布状态见 `docs/S3USB_DONGLE.md`；三份详细技术文档
+  （`pocket-dongle-s3-096-c6.zh-CN.md`、`radio-module-selection.zh-CN.md`、`porting-ap-to-new-board.zh-CN.md`）
+  一并提供。
 - 完整上游配置保存在 `docs/platformio.upstream.ini`，需要恢复其他 AP 环境时可以参考。
 - `s2_no_ota.csv` 保留在 `ESP32_AP-Flasher/`，是无 OTA 分区表。
 - 根目录 `.gitignore` 已加入白名单，确保 `firmware/*.bin`、`binaries/ZBS-AP/*.bin`、`binaries/YellowAP/*.bin`、`binaries/ESP32-C6/*.bin` 和 `ESP32_AP-Flasher/data/AP_FW_Pack.bin` 能正常入库。
