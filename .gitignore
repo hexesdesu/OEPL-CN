@@ -56,3 +56,7 @@ ESP32_AP-Flasher/emulator/pc_tests/g5_encode_test
 ESP32_AP-Flasher/emulator/pc_tests/*.exe
 ESP32_AP-Flasher/emulator/test_wasm.mjs
 ESP32_AP-Flasher/emulator/run_example.mjs
+
+# OEPL-CN: Python 缓存
+__pycache__/
+*.pyc
