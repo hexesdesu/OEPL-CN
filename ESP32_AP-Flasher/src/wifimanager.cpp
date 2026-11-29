@@ -332,7 +332,7 @@ bool WifiManager::waitForConnection() {
     WiFi.setAutoReconnect(true);
     WiFi.persistent(true);
     IPAddress IP = WiFi.localIP();
-    terminalLog("Connected!");
+    terminalLog(String("Connected! IP ") + IP.toString());
     // logLine("Connected!");
     _nextReconnectCheck = millis() + _reconnectIntervalCheck;
     wifiStatus = CONNECTED;
@@ -533,8 +533,8 @@ void WifiManager::WiFiEvent(WiFiEvent_t event) {
 // *** Improv
 // https :  // github.com/jnthas/improv-wifi-demo
 
-#define STR_IMPL(x) #x
-#define STR(x) STR_IMPL(x)
+#define OEPL_STR_IMPL(x) #x
+#define OEPL_STR(x) OEPL_STR_IMPL(x)
 
 #ifndef BUILD_ENV_NAME
 #define BUILD_ENV_NAME unknown
@@ -605,7 +605,7 @@ bool onCommandCallback(improv::ImprovCommand cmd) {
                 // Firmware version
                 BUILD_VERSION,
                 // Hardware chip/variant
-                STR(BUILD_ENV_NAME),
+                OEPL_STR(BUILD_ENV_NAME),
                 // Device name
                 "Access Point"};
             std::vector<uint8_t> data = improv::build_rpc_response(improv::GET_DEVICE_INFO, infos, false);

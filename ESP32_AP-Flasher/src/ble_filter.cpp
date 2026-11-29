@@ -4,7 +4,11 @@
 
 #include <map>
 
+#ifdef OEPL_USE_NIMBLE
+#include "NimBLEDevice.h"
+#else
 #include "BLEDevice.h"
+#endif
 #include "ble_filter.h"
 #include "newproto.h"
 #include "od_keys.h"
@@ -20,6 +24,39 @@
 #include "web.h"
 
 uint8_t* Mirrorbuffer;
+
+// NimBLE and Bluedroid expose advertisements slightly differently.
+static const uint8_t* BLE_advAddr(const BLEAdvertisedDevice& dev) {
+#ifdef OEPL_USE_NIMBLE
+    return dev.getAddress().getVal();
+#else
+    return (const uint8_t*)dev.getAddress().getNative();
+#endif
+}
+
+static int BLE_advPayloadLen(const BLEAdvertisedDevice& dev) {
+#ifdef OEPL_USE_NIMBLE
+    return dev.getPayload().size();
+#else
+    return dev.getPayloadLength();
+#endif
+}
+
+static const uint8_t* BLE_advPayload(const BLEAdvertisedDevice& dev) {
+#ifdef OEPL_USE_NIMBLE
+    return dev.getPayload().data();
+#else
+    return (const uint8_t*)dev.getPayload();
+#endif
+}
+
+static int BLE_advManufacturerData(const BLEAdvertisedDevice& dev, uint8_t* out, int maxLen) {
+    if (!dev.haveManufacturerData()) return 0;
+    const std::string md = dev.getManufacturerData();
+    if ((int)md.size() > maxLen) return 0;
+    memcpy(out, md.data(), md.size());
+    return (int)md.size();
+}
 
 struct BleAdvDataStructV1 {
     uint16_t manu_id;  // 0x1337 for us
@@ -126,7 +163,7 @@ static bool BLE_filter_add_opendisplay(BLEAdvertisedDevice& advertisedDevice, co
     theAdvData.adr.lastPacketRSSI = advertisedDevice.getRSSI();
 
     uint8_t macReversed[6];
-    memcpy(&macReversed, (uint8_t*)advertisedDevice.getAddress().getNative(), 6);
+    memcpy(&macReversed, BLE_advAddr(advertisedDevice), 6);
     for (int i = 0; i < 6; i++) theAdvData.src[i] = macReversed[5 - i];
     theAdvData.src[6] = 0x46;  // marks the family, see bleFamily()
     theAdvData.src[7] = 0x24;
@@ -143,29 +180,21 @@ static bool BLE_filter_add_opendisplay(BLEAdvertisedDevice& advertisedDevice, co
 // keep it quiet and quick
 bool BLE_filter_add_device(BLEAdvertisedDevice advertisedDevice) {
     uint8_t payloadData[100];
-    int payloadDatalen = advertisedDevice.getPayloadLength();
+    int payloadDatalen = BLE_advPayloadLen(advertisedDevice);
     if (payloadDatalen > sizeof(payloadData))
         payloadDatalen = sizeof(payloadData);  // Never copy more than the buffer holds (extended advertising can exceed 31 bytes)
-    memcpy(&payloadData, (uint8_t*)advertisedDevice.getPayload(), payloadDatalen);
+    memcpy(&payloadData, BLE_advPayload(advertisedDevice), payloadDatalen);
 
-    if (advertisedDevice.haveManufacturerData()) {
-        int manuDatalen = advertisedDevice.getManufacturerData().length();
-        uint8_t manuData[100];
-        if (manuDatalen > sizeof(manuData))
-            return false;  // Manu data too big, could never happen but better make sure here
-#if ESP_ARDUINO_VERSION_MAJOR == 2
-        memcpy(&manuData, (uint8_t*)advertisedDevice.getManufacturerData().data(), manuDatalen);
-#else
-        // [Nic] suggested fix for arduino 3.x by copilot, but I cannot test it
-        memcpy(&manuData, (uint8_t*)advertisedDevice.getManufacturerData().c_str(), manuDatalen);
-#endif
+    uint8_t manuData[100];
+    const int manuDatalen = BLE_advManufacturerData(advertisedDevice, manuData, sizeof(manuData));
+    if (manuDatalen > 0) {
         if (manuDatalen == 7 && manuData[0] == 0x53 && manuData[1] == 0x50) {  // Lets check for a Gicisky E-Paper display
 
             struct espAvailDataReq theAdvData;
             memset((uint8_t*)&theAdvData, 0x00, sizeof(espAvailDataReq));
 
             uint8_t macReversed[6];
-            memcpy(&macReversed, (uint8_t*)advertisedDevice.getAddress().getNative(), 6);
+            memcpy(&macReversed, BLE_advAddr(advertisedDevice), 6);
             theAdvData.src[0] = macReversed[5];
             theAdvData.src[1] = macReversed[4];
             theAdvData.src[2] = macReversed[3];
@@ -250,7 +279,7 @@ bool BLE_filter_add_device(BLEAdvertisedDevice advertisedDevice) {
                     break;
             }
             uint8_t macReversed[6];
-            memcpy(&macReversed, (uint8_t*)advertisedDevice.getAddress().getNative(), 6);
+            memcpy(&macReversed, BLE_advAddr(advertisedDevice), 6);
             theAdvData.src[0] = macReversed[5];
             theAdvData.src[1] = macReversed[4];
             theAdvData.src[2] = macReversed[3];
@@ -277,7 +306,7 @@ bool BLE_filter_add_device(BLEAdvertisedDevice advertisedDevice) {
     }
     if (payloadDatalen >= 17) {  // Lets check for an ATC Mi Thermometer
         uint8_t macReversed[6];
-        memcpy(&macReversed, (uint8_t*)advertisedDevice.getAddress().getNative(), 6);
+        memcpy(&macReversed, BLE_advAddr(advertisedDevice), 6);
         if (payloadData[9] == macReversed[5] && payloadData[8] == macReversed[4] && payloadData[7] == macReversed[3]) {  // Here we found an ATC Mi Thermometer
             struct espAvailDataReq theAdvData;
             memset((uint8_t*)&theAdvData, 0x00, sizeof(espAvailDataReq));

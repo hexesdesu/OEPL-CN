@@ -11,7 +11,11 @@
 #include <set>
 #include <vector>
 
+#ifdef OEPL_USE_NIMBLE
+#include "NimBLEDevice.h"
+#else
 #include "BLEDevice.h"
+#endif
 #include "ble_filter.h"
 #include "ble_writer.h"
 #include "commstructs.h"
@@ -218,7 +222,11 @@ static void odSend(uint16_t op, const uint8_t* payload = nullptr, size_t len = 0
     frame[0] = op >> 8;
     frame[1] = op & 0xff;
     if (len) memcpy(frame + 2, payload, len);
+#ifdef OEPL_USE_NIMBLE
+    BLE_guardStart(odClient->getPeerAddress().getVal(), OD_WRITE_TIMEOUT, odClient);
+#else
     BLE_guardStart(*odClient->getPeerAddress().getNative(), OD_WRITE_TIMEOUT);
+#endif
     if (odEncrypted) {
         uint8_t enc[300];
         odChar->writeValue(enc, odEncrypt(frame, len + 2, enc), true);
@@ -246,35 +254,58 @@ static void odDisconnect() {
 }
 
 static bool odConnectSession(const uint8_t mac[8]) {
-    // The previous client has disconnected by now; BLEDevice::createClient() never reuses them
-    if (odClient != nullptr) {
-        delete odClient;
-        odClient = nullptr;
-    }
+    // odClient is created by odConnect() before the guard is armed.
     xQueueReset(odRxQueue);
     odEncrypted = false;
+#ifdef OEPL_USE_NIMBLE
+    uint8_t addr[BLE_DEV_ADDR_LEN] = {mac[5], mac[4], mac[3], mac[2], mac[1], mac[0]};
+#else
     esp_bd_addr_t addr = {mac[5], mac[4], mac[3], mac[2], mac[1], mac[0]};
+#endif
     xSemaphoreTake(odMutex, portMAX_DELAY);
     auto type = odAddrTypes.find(odAddrKey(mac));
+#ifdef OEPL_USE_NIMBLE
+    const uint8_t addrType = type == odAddrTypes.end() ? BLE_ADDR_PUBLIC : type->second;
+#else
     const esp_ble_addr_type_t addrType = type == odAddrTypes.end() ? BLE_ADDR_TYPE_PUBLIC : (esp_ble_addr_type_t)type->second;
+#endif
     xSemaphoreGive(odMutex);
-    odClient = BLEDevice::createClient();
+#ifdef OEPL_USE_NIMBLE
+    if (!odClient->connect(BLEAddress(addr, addrType))) return false;
+#else
     if (!odClient->connect(BLEAddress(addr), addrType)) return false;
     odClient->setMTU(255);
+#endif
     BLERemoteService* service = odClient->getService(odUUID);
     if (service != nullptr) odChar = service->getCharacteristic(odUUID);
-    // registerForNotify() on a link that just dropped waits for an event that never comes
     if (odChar == nullptr || !odChar->canNotify() || !odClient->isConnected()) {
         odDisconnect();
         return false;
     }
+#ifdef OEPL_USE_NIMBLE
+    if (!odChar->subscribe(true, odNotify)) {
+        odDisconnect();
+        return false;
+    }
+#else
+    // registerForNotify() on a link that just dropped waits for an event that never comes
     odChar->registerForNotify(odNotify);
+#endif
     return true;
 }
 
 static bool odConnect(const uint8_t mac[8]) {
     const uint8_t peer[] = {mac[5], mac[4], mac[3], mac[2], mac[1], mac[0]};
+#ifdef OEPL_USE_NIMBLE
+    if (odClient != nullptr) {
+        BLEDevice::deleteClient(odClient);
+        odClient = nullptr;
+    }
+    odClient = BLEDevice::createClient();
+    BLE_guardStart(peer, OD_CONNECT_TIMEOUT, odClient);
+#else
     BLE_guardStart(peer, OD_CONNECT_TIMEOUT);
+#endif
     const bool connected = odConnectSession(mac);
     BLE_guardStop();
     return connected;

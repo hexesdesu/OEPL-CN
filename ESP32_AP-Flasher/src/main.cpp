@@ -45,7 +45,7 @@ util::Timer intervalFreeSpace(minutes(5), minutes(5));
 
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);
 
-#if defined(BOARD_HAS_PSRAM) && (defined(CONFIG_IDF_TARGET_ESP32S2) || defined(CONFIG_IDF_TARGET_ESP32))
+#if defined(BOARD_HAS_PSRAM) && (defined(CONFIG_IDF_TARGET_ESP32S2) || defined(CONFIG_IDF_TARGET_ESP32) || defined(CONFIG_IDF_TARGET_ESP32C5))
 static void* psramCalloc(size_t n, size_t size) {
     void* p = heap_caps_calloc(n, size, MALLOC_CAP_SPIRAM);
     return p ? p : heap_caps_calloc(n, size, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
@@ -75,7 +75,23 @@ void setup() {
     Serial.print(">\r\n");
     // A single LittleFS call (used-space walk, block allocation) can keep the idle task of core 0 from running
     // for longer than the default 5 s. That is slow, not hung: allow 30 s before the task watchdog resets.
+#ifdef CONFIG_IDF_TARGET_ESP32C5
+    // IDF 5.5 replaced the old (seconds, panic) API with a config struct.
+    const esp_task_wdt_config_t twdt_config = {
+        .timeout_ms = 30000,
+        .idle_core_mask = 0x1,  // C5 is single core
+        .trigger_panic = true,
+    };
+    // Arduino 3.x / IDF 5.5 already initializes the TWDT during startup. Calling
+    // esp_task_wdt_init() on that instance logs "TWDT already initialized" even
+    // though it succeeds, so reconfigure first and only fall back to init when
+    // no TWDT exists yet.
+    if (esp_task_wdt_reconfigure(&twdt_config) == ESP_ERR_INVALID_STATE) {
+        esp_task_wdt_init(&twdt_config);
+    }
+#else
     esp_task_wdt_init(30, true);
+#endif
 #ifdef HAS_TFT
     extern void yellow_ap_display_init(void);
     yellow_ap_display_init();
@@ -107,10 +123,10 @@ void setup() {
         }
     };
     heap_caps_malloc_extmem_enable(64);
-#if defined(CONFIG_IDF_TARGET_ESP32S2) || defined(CONFIG_IDF_TARGET_ESP32)
+#if defined(CONFIG_IDF_TARGET_ESP32S2) || defined(CONFIG_IDF_TARGET_ESP32) || defined(CONFIG_IDF_TARGET_ESP32C5)
     // The SDK gives mbedTLS internal RAM only. A TLS connection to GitHub needs two 16 KB buffers
     // plus the handshake: on the ESP32-S2 that often failed for lack of internal RAM, and the ESP32
-    // is tight as well. Let mbedTLS use PSRAM on both.
+    // is tight as well. Let mbedTLS use PSRAM on those and on the C5 (which also has BOARD_HAS_PSRAM).
     mbedtls_platform_set_calloc_free(psramCalloc, free);
 #endif
 #endif
@@ -213,6 +229,12 @@ void setup() {
     }
 
     xTaskCreate(delayedStart, "delaystart", 5000, NULL, 2, NULL);
+
+#ifdef HAS_STATUS_DISPLAY
+    // Direct status panel: reads AP state from memory, no tag/content round-trip.
+    extern void statusDisplayBegin();
+    statusDisplayBegin();
+#endif
 
     Storage.freeSpace();
     wsSendSysteminfo();

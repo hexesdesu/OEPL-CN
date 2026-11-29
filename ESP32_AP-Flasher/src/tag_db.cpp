@@ -13,8 +13,8 @@
 #include "storage.h"
 #include "util.h"
 
-#define STR_IMPL(x) #x
-#define STR(x) STR_IMPL(x)
+#define OEPL_STR_IMPL(x) #x
+#define OEPL_STR(x) OEPL_STR_IMPL(x)
 
 std::vector<tagRecord*> tagDB;
 std::unordered_map<std::string, varStruct> varDB;
@@ -413,7 +413,7 @@ void initAPconfig() {
     // see https://github.com/espressif/arduino-esp32/blob/master/libraries/WiFi/src/WiFiGeneric.h#L111
     config.wifiPower = APconfig["wifipower"].is<uint8_t>() ? APconfig["wifipower"] : 34;
     config.repo = APconfig["repo"].is<String>() ? APconfig["repo"].as<String>() : String("hexesdesu/OEPL-CN");
-    config.env = APconfig["env"].is<String>() ? APconfig["env"].as<String>() : String(STR(BUILD_ENV_NAME));
+    config.env = APconfig["env"].is<String>() ? APconfig["env"].as<String>() : String(OEPL_STR(BUILD_ENV_NAME));
     if (APconfig["timezone"]) {
         strlcpy(config.timeZone, APconfig["timezone"], sizeof(config.timeZone));
     } else {

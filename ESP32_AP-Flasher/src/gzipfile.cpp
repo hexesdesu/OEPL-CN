@@ -1,6 +1,11 @@
 #include "gzipfile.h"
 
+#ifdef CONFIG_IDF_TARGET_ESP32C5
+// ESP-IDF 5 exposes the ROM miniz header under esp_rom/ on C5.
+#include <miniz.h>
+#else
 #include "rom/miniz.h"
+#endif
 
 // Skip the gzip header (RFC 1952). Returns the offset of the deflate data, or 0 if the header is invalid.
 static size_t gzipDataOffset(const uint8_t *data, const size_t size) {

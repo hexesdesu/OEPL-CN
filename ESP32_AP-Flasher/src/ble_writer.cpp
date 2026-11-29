@@ -4,7 +4,11 @@
 
 #include <map>
 
+#ifdef OEPL_USE_NIMBLE
+#include "NimBLEDevice.h"
+#else
 #include "BLEDevice.h"
+#endif
 #include "ble_filter.h"
 #include "newproto.h"
 #include "od_keys.h"
@@ -14,14 +18,23 @@
 
 // Continuous passive scan, paused only while the AP holds a BLE connection. The radio is shared
 // with WiFi, so it listens a small part of the time (the duty cycle ESPHome's BLE proxies use).
+// Bluedroid takes these values in 0.625 ms units; NimBLE takes milliseconds.
+// Same duty cycle: passive 200 ms / 19 ms, active 63 ms / 31 ms.
+#ifdef OEPL_USE_NIMBLE
+#define BLE_SCAN_INTERVAL_MS 200
+#define BLE_SCAN_WINDOW_MS 19
+#define BLE_ACTIVE_INTERVAL_MS 63
+#define BLE_ACTIVE_WINDOW_MS 31
+#else
 #define BLE_SCAN_INTERVAL_MS 320
 #define BLE_SCAN_WINDOW_MS 30
+#define BLE_ACTIVE_INTERVAL_MS 100
+#define BLE_ACTIVE_WINDOW_MS 50
+#endif
 // Once a minute a short active burst: a display that has its data only in the scan response
 // is found too (not known for Gicisky's factory firmware; OpenDisplay and ATC don't need it)
 #define BLE_ACTIVE_EVERY_MS 60000
 #define BLE_ACTIVE_BURST_MS 5000
-#define BLE_ACTIVE_INTERVAL_MS 100
-#define BLE_ACTIVE_WINDOW_MS 50
 #define INTERVAL_HANDLE_PENDING_MS 1000
 // a display reports at most this often, unless a button was pressed
 #define BLE_CHECKIN_INTERVAL_MS 60000
@@ -60,21 +73,43 @@ bool BLE_taskHung() {
 // disconnect releases all those waits, so a guarded call that takes too long drops the link.
 // Connecting itself is bounded by the BLE stack (CONFIG_BT_BLE_ESTAB_LINK_CONN_TOUT, 30 s).
 static esp_timer_handle_t BLE_guardTimer = nullptr;
+#ifndef OEPL_USE_NIMBLE
 static esp_bd_addr_t BLE_guardPeer;
+#endif
 static volatile bool BLE_guardFired = false;
+#ifdef OEPL_USE_NIMBLE
+static NimBLEClient* BLE_guardClient = nullptr;
+#endif
 
 static void BLE_guardExpired(void*) {
     BLE_guardFired = true;
+#ifdef OEPL_USE_NIMBLE
+    // NimBLE has no esp_ble_gap_disconnect(); drop the guarded client instead.
+    if (BLE_guardClient != nullptr) {
+        BLE_guardClient->cancelConnect();
+        BLE_guardClient->disconnect();
+    }
+#else
     esp_ble_gap_disconnect(BLE_guardPeer);
+#endif
 }
 
+#ifdef OEPL_USE_NIMBLE
+void BLE_guardStart(const uint8_t peer[6], uint32_t timeoutMs, NimBLEClient* client) {
+#else
 void BLE_guardStart(const uint8_t peer[6], uint32_t timeoutMs) {
+#endif
     if (BLE_guardTimer == nullptr) {
         const esp_timer_create_args_t args = {.callback = BLE_guardExpired, .arg = nullptr, .dispatch_method = ESP_TIMER_TASK, .name = "BLE guard"};
         if (esp_timer_create(&args, &BLE_guardTimer) != ESP_OK) return;
     }
     esp_timer_stop(BLE_guardTimer);
+#ifdef OEPL_USE_NIMBLE
+    (void)peer;
+    BLE_guardClient = client;
+#else
     memcpy(BLE_guardPeer, peer, sizeof(esp_bd_addr_t));
+#endif
     BLE_guardFired = false;
     esp_timer_start_once(BLE_guardTimer, (uint64_t)timeoutMs * 1000);
 }
@@ -133,7 +168,11 @@ BLEClient* pClient;
 #define BLE_WRITE_TIMEOUT_MS 10000
 
 static void BLE_write(BLERemoteCharacteristic* chr, uint8_t* data, size_t len, bool response = false) {
+#ifdef OEPL_USE_NIMBLE
+    BLE_guardStart(pClient->getPeerAddress().getVal(), BLE_WRITE_TIMEOUT_MS, pClient);
+#else
     BLE_guardStart(*pClient->getPeerAddress().getNative(), BLE_WRITE_TIMEOUT_MS);
+#endif
     chr->writeValue(data, len, response);
     BLE_guardStop();
 }
@@ -244,14 +283,22 @@ static void notifyCallback(
 }
 
 class MyClientCallback : public BLEClientCallbacks {
-    void onConnect(BLEClient* pclient) {
+#ifdef OEPL_USE_NIMBLE
+    void onConnect(NimBLEClient* pclient) override {
+#else
+    void onConnect(BLEClient* pclient) override {
+#endif
         Serial.println("BLE onConnect");
         BLE_connected = true;
     }
 
-    void onDisconnect(BLEClient* pclient) {
+#ifdef OEPL_USE_NIMBLE
+    void onDisconnect(NimBLEClient* pclient, int reason) override {
+#else
+    void onDisconnect(BLEClient* pclient) override {
+#endif
+        (void)pclient;
         Serial.println("BLE onDisconnect");
-        pclient->disconnect();
         BLE_connected = false;
         ble_main_state = BLE_MAIN_STATE_IDLE;
     }
@@ -267,6 +314,9 @@ static bool BLE_connectSession(uint8_t addr[8], BLE_CONNECTION_TYPE conn_type) {
     uint8_t temp_Address[] = {addr[5], addr[4], addr[3], addr[2], addr[1], addr[0]};
     Serial.printf("BLE Connecting to: %02X:%02X:%02X:%02X:%02X:%02X\r\n", addr[5], addr[4], addr[3], addr[2], addr[1], addr[0]);
     static MyClientCallback clientCallback;
+#ifdef OEPL_USE_NIMBLE
+    // pClient is created by BLE_connect() before the guard is armed.
+#else
     // Free the client from the previous transfer. BLEDevice::createClient()
     // does 'new BLEClient()' on every call and never reuses or frees them, so
     // without this every connection attempt leaked one client. We only get here
@@ -278,8 +328,18 @@ static bool BLE_connectSession(uint8_t addr[8], BLE_CONNECTION_TYPE conn_type) {
         pClient = nullptr;
     }
     pClient = BLEDevice::createClient();
+#endif
+#ifdef OEPL_USE_NIMBLE
+    // NimBLE can own and delete callbacks; ours is a static object, so don't let it.
+    pClient->setClientCallbacks(&clientCallback, false);
+#else
     pClient->setClientCallbacks(&clientCallback);
+#endif
+#ifdef OEPL_USE_NIMBLE
+    if (!pClient->connect(BLEAddress(temp_Address, BLE_ADDR_PUBLIC))) {
+#else
     if (!pClient->connect(BLEAddress(temp_Address))) {
+#endif
         Serial.printf("BLE connection failed\r\n");
         pClient->disconnect();
         return false;
@@ -311,6 +371,13 @@ static bool BLE_connectSession(uint8_t addr[8], BLE_CONNECTION_TYPE conn_type) {
         pClient->disconnect();
         return false;
     }
+#ifdef OEPL_USE_NIMBLE
+    if (!ctrlChar->canNotify() || !pClient->isConnected() || !ctrlChar->subscribe(true, notifyCallback)) {
+        Serial.printf("BLE Notify failed\r\n");
+        pClient->disconnect();
+        return false;
+    }
+#else
     // registerForNotify() on a link that just dropped waits for an event that never comes
     if (ctrlChar->canNotify() && pClient->isConnected()) {
         ctrlChar->registerForNotify(notifyCallback);
@@ -319,36 +386,56 @@ static bool BLE_connectSession(uint8_t addr[8], BLE_CONNECTION_TYPE conn_type) {
         pClient->disconnect();
         return false;
     }
+#endif
+#ifndef OEPL_USE_NIMBLE
     if (pClient->setMTU(255) == false) {
         Serial.printf("BLE MTU failed\r\n");
         pClient->disconnect();
         return false;
     }
+#endif
     Serial.printf("BLE Connected fully to: %02X:%02X:%02X:%02X:%02X:%02X\r\n", addr[5], addr[4], addr[3], addr[2], addr[1], addr[0]);
     return true;
 }
 
 bool BLE_connect(uint8_t addr[8], BLE_CONNECTION_TYPE conn_type) {
     const uint8_t peer[] = {addr[5], addr[4], addr[3], addr[2], addr[1], addr[0]};
+#ifdef OEPL_USE_NIMBLE
+    if (pClient != nullptr) {
+        BLEDevice::deleteClient(pClient);
+        pClient = nullptr;
+    }
+    pClient = BLEDevice::createClient();
+    BLE_guardStart(peer, BLE_CONNECT_TIMEOUT_MS, pClient);
+#else
     BLE_guardStart(peer, BLE_CONNECT_TIMEOUT_MS);
+#endif
     const bool connected = BLE_connectSession(addr, conn_type);
     BLE_guardStop();
     return connected;
 }
 
 class MyAdvertisedDeviceCallbacks : public BLEAdvertisedDeviceCallbacks {
-    void onResult(BLEAdvertisedDevice advertisedDevice) {
+#ifdef OEPL_USE_NIMBLE
+    void onResult(const BLEAdvertisedDevice* advertisedDevice) override {
+        BLE_filter_add_device(*advertisedDevice);
+    }
+#else
+    void onResult(BLEAdvertisedDevice advertisedDevice) override {
         BLE_filter_add_device(advertisedDevice);
     }
+#endif
 };
 
 static bool BLE_scanning = false;
 static bool BLE_scanActive = false;  // mode of the running scan
 static uint32_t BLE_burstStart = 0;
 
+#ifndef OEPL_USE_NIMBLE
 static void BLE_scanEnded(BLEScanResults) {
     BLE_scanning = false;
 }
+#endif
 
 // Keeps the background scan running in the mode it should have now: passive, or the active burst
 static void BLE_scanRun() {
@@ -360,12 +447,20 @@ static void BLE_scanRun() {
     static MyAdvertisedDeviceCallbacks advertisedDeviceCallbacks;
     BLEScan* pBLEScan = BLEDevice::getScan();
     // every advertisement, also repeats: a button press is a repeat of a device already seen
+#ifdef OEPL_USE_NIMBLE
+    pBLEScan->setScanCallbacks(&advertisedDeviceCallbacks, true);
+#else
     pBLEScan->setAdvertisedDeviceCallbacks(&advertisedDeviceCallbacks, true);
+#endif
     pBLEScan->setInterval(active ? BLE_ACTIVE_INTERVAL_MS : BLE_SCAN_INTERVAL_MS);
     pBLEScan->setWindow(active ? BLE_ACTIVE_WINDOW_MS : BLE_SCAN_WINDOW_MS);
     pBLEScan->setActiveScan(active);
     BLE_scanActive = active;
+#ifdef OEPL_USE_NIMBLE
+    BLE_scanning = pBLEScan->start(0, false, true);  // 0: until stopped, doesn't block
+#else
     BLE_scanning = pBLEScan->start(0, BLE_scanEnded, false);  // 0: until stopped, doesn't block
+#endif
 }
 
 void BLE_scanStop() {
@@ -567,6 +662,10 @@ void BLETask(void* parameter) {
     Serial.println("BLE task started");
     BLE_dataReqQueue = xQueueCreate(BLE_DATA_REQ_QUEUE_LEN, sizeof(struct espAvailDataReq));
     BLEDevice::init("");
+#ifdef OEPL_USE_NIMBLE
+    // NimBLE negotiates MTU per connection using this global preference.
+    BLEDevice::setMTU(255);
+#endif
     odInit();
     while (1) {
         BLE_task_alive = millis();

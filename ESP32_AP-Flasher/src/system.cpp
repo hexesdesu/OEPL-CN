@@ -60,7 +60,12 @@ void initTime(void* parameter) {
     // one address; a cached pool.ntp.org answer can point to a server that doesn't respond for minutes).
     // With several servers, lwIP moves on to the next one without any delay when a name doesn't resolve,
     // which flooded the DNS server when there was no internet (#167). With one server it backs off.
+#ifdef CONFIG_IDF_TARGET_ESP32C5
+    // IDF 5 renamed the SNTP enable/stop helpers.
+    if (esp_sntp_enabled()) esp_sntp_stop();
+#else
     if (sntp_enabled()) sntp_stop();
+#endif
     sntp_setoperatingmode(SNTP_OPMODE_POLL);
     const ip_addr_t* dhcpServer = sntp_getserver(0);
     if (dhcpServer == nullptr || ip_addr_isany(dhcpServer)) {
@@ -214,11 +219,17 @@ void logCoreDump() {
         logLine(buffer);
 
         String backtrace = "Backtrace:";
+#if CONFIG_IDF_TARGET_ARCH_XTENSA
         for (uint32_t i = 0; i < summary->exc_bt_info.depth && i < 16; i++) {
             snprintf(buffer, sizeof(buffer), " 0x%08lx", (unsigned long)summary->exc_bt_info.bt[i]);
             backtrace += buffer;
         }
         if (summary->exc_bt_info.corrupted) backtrace += " |<-CORRUPTED";
+#else
+        // RISC-V cores store a raw stack dump instead of a resolved backtrace.
+        snprintf(buffer, sizeof(buffer), " stack dump %lu bytes", (unsigned long)summary->exc_bt_info.dump_size);
+        backtrace += buffer;
+#endif
         logLine(backtrace);
     }
     free(summary);

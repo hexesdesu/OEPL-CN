@@ -45,3 +45,14 @@ $PROJECT_DIR/
 # 本地构建产物
 .pio/
 build/
+
+# ESP32-C5 experimental build / emulator runtime
+.pio-core/
+ESP32_AP-Flasher/emulator/*.tar.gz
+ESP32_AP-Flasher/emulator/esp-emu-1.2.0-wasm/
+ESP32_AP-Flasher/emulator/esp-emu-1.2.0-examples/
+ESP32_AP-Flasher/emulator/*.elf
+ESP32_AP-Flasher/emulator/pc_tests/g5_encode_test
+ESP32_AP-Flasher/emulator/pc_tests/*.exe
+ESP32_AP-Flasher/emulator/test_wasm.mjs
+ESP32_AP-Flasher/emulator/run_example.mjs

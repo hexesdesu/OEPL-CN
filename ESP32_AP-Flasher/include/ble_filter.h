@@ -1,6 +1,10 @@
 #pragma once
 #ifdef HAS_BLE_WRITER
+#ifdef OEPL_USE_NIMBLE
+#include "NimBLEDevice.h"
+#else
 #include "BLEDevice.h"
+#endif
 
 struct espAvailDataReq;
 

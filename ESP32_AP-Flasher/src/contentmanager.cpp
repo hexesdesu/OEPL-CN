@@ -21,6 +21,7 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include <HTTPClient.h>
+#include <WiFi.h>
 #include <MD5Builder.h>
 #include <locale.h>
 #ifdef CONTENT_RSS

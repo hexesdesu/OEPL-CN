@@ -3,6 +3,7 @@
 #include <Arduino.h>
 #include <FS.h>
 #include <HTTPClient.h>
+#include <WiFi.h>
 #include <MD5Builder.h>
 #include <time.h>
 

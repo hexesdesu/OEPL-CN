@@ -34,18 +34,18 @@
 #define SHA 0
 #endif
 
-#define STR_IMPL(x) #x
-#define STR(x) STR_IMPL(x)
+#define OEPL_STR_IMPL(x) #x
+#define OEPL_STR(x) OEPL_STR_IMPL(x)
 #define LOG(format, ... ) Serial.printf(format,## __VA_ARGS__)
 
 
 void handleSysinfoRequest(AsyncWebServerRequest* request) {
     JsonDocument doc;
     doc["alias"] = config.alias;
-    doc["env"] = STR(BUILD_ENV_NAME);
-    doc["buildtime"] = STR(BUILD_TIME);
+    doc["env"] = OEPL_STR(BUILD_ENV_NAME);
+    doc["buildtime"] = OEPL_STR(BUILD_TIME);
     doc["buildversion"] = BUILD_VERSION;
-    doc["sha"] = STR(SHA);
+    doc["sha"] = OEPL_STR(SHA);
     doc["psramsize"] = ESP.getPsramSize();
     doc["flashsize"] = ESP.getFlashChipSize();
     doc["rollback"] = Update.canRollBack();
