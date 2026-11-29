@@ -1,0 +1,41 @@
+diff --git a/ESP32_AP-Flasher/src/powermgt.cpp b/ESP32_AP-Flasher/src/powermgt.cpp
+index f5912cc..1fc6009 100644
+--- a/ESP32_AP-Flasher/src/powermgt.cpp
++++ b/ESP32_AP-Flasher/src/powermgt.cpp
+@@ -89,10 +89,12 @@ void powerControl(bool powerState, uint8_t* pin, uint8_t pincount) {
+     if (pincount == 0) return;
+     if (pin == nullptr) return;
+ 
+-    static bool currentState = false;
+-    if (currentState == powerState) return;
+-    currentState = powerState;
+-
++    // FIX (AP-tag flashing): the previous static currentState cache suppressed the
++    // power-cycle edge when the tag was already powered. connectTag()->begin() then
++    // called set_power(ZBS_ON) as a no-op, so the 8051 never saw a power-on reset and
++    // enable_debug() could not put it into debug mode -> "failed to connect".
++    // The standalone Tag_Flasher has no such cache; mirror it and always drive the
++    // pins so every power() call produces the required power-cycle transition.
+ #ifdef POWER_RAMPING
+     if (powerState == true) {
+ #ifdef POWER_HIGH_SIDE_DRIVER
+diff --git a/ESP32_AP-Flasher/src/zbs_interface.cpp b/ESP32_AP-Flasher/src/zbs_interface.cpp
+index 7eb39c7..71de0ab 100644
+--- a/ESP32_AP-Flasher/src/zbs_interface.cpp
++++ b/ESP32_AP-Flasher/src/zbs_interface.cpp
+@@ -106,8 +106,14 @@ void ZBS_interface::reset(bool leavepower) {
+     digitalWrite(_RESET_PIN, LOW);
+     set_power(ZBS_OFF);
+     delay(500);
++    // FIX (AP-tag flashing): mirror Tag_Flasher's reset sequence. Apply power while
++    // RESET is still held LOW, let it settle 500ms, then release RESET. The old AP
++    // code released RESET first and only powered on afterwards (or not at all due to
++    // the powerControl cache), leaving the freshly flashed tag unresponsive.
++    set_power(ZBS_ON);
++    delay(500);
+     digitalWrite(_RESET_PIN, HIGH);
+-    if (leavepower) set_power(ZBS_ON);
++    if (!leavepower) set_power(ZBS_OFF);
+     pinMode(_RESET_PIN, INPUT);
+ }
+ 
