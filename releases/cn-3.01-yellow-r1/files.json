@@ -1,0 +1,226 @@
+{
+    "releaseid": "cn-3.01-yellow-r1",
+    "sha": "4022011705a8809b37800a3fa46227d15ed0ae05",
+    "repo": "hexesdesu/OEPL-CN",
+    "builddate": "29/11/2026 12:55:25",
+    "binaries": [
+        {
+            "name": "ESP32_S3_16_8_YELLOW_AP.bin",
+            "size": 1908512,
+            "md5": "243c45a6f1127cc985eef3fa3e5de5eb",
+            "url": "https://github.com/hexesdesu/OEPL-CN/releases/download/cn-3.01-yellow-r1/ESP32_S3_16_8_YELLOW_AP.bin"
+        },
+        {
+            "name": "ESP32_S3_16_8_YELLOW_AP_full.bin",
+            "size": 16711680,
+            "md5": "491f01a322a95fdffda35f94eff59cab",
+            "url": "https://github.com/hexesdesu/OEPL-CN/releases/download/cn-3.01-yellow-r1/ESP32_S3_16_8_YELLOW_AP_full.bin"
+        },
+        {
+            "name": "ESP32_S3_C6_NANO_AP.bin",
+            "size": 1900528,
+            "md5": "d2e0648c1f6ab26cc515b644f6770256",
+            "url": "https://github.com/hexesdesu/OEPL-CN/releases/download/cn-3.01-yellow-r1/ESP32_S3_C6_NANO_AP.bin"
+        },
+        {
+            "name": "ESP32_S3_C6_NANO_AP_full.bin",
+            "size": 16711680,
+            "md5": "3dd3efb47a9df06bcd012f84cb7c910d",
+            "url": "https://github.com/hexesdesu/OEPL-CN/releases/download/cn-3.01-yellow-r1/ESP32_S3_C6_NANO_AP_full.bin"
+        }
+    ],
+    "files": [
+        {
+            "name": "content_cards.json.gz",
+            "size": 5359,
+            "md5": "9a7cf9fd086c067ead10c064b28bd2a5",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/www/content_cards.json.gz"
+        },
+        {
+            "name": "edit.html.gz",
+            "size": 7380,
+            "md5": "07bef30e42cbaf5aee39d5fe1c50b2b9",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/www/edit.html.gz"
+        },
+        {
+            "name": "favicon.ico.gz",
+            "size": 6484,
+            "md5": "24394755a7b0cc71592a9f90dc65b986",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/www/favicon.ico.gz"
+        },
+        {
+            "name": "flash.js.gz",
+            "size": 1388,
+            "md5": "6b090cd78f890c2c10fcda5b09240093",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/www/flash.js.gz"
+        },
+        {
+            "name": "g5decoder.js.gz",
+            "size": 3515,
+            "md5": "42fbb62b561057f8d5ee53bfcc68c167",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/www/g5decoder.js.gz"
+        },
+        {
+            "name": "index.html.gz",
+            "size": 8186,
+            "md5": "694225221131cf207e4d639f9a89d8dc",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/www/index.html.gz"
+        },
+        {
+            "name": "jsontemplate-demo-v2.html.gz",
+            "size": 9948,
+            "md5": "a55a1061417eff2fda54fb08edff168a",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/www/jsontemplate-demo-v2.html.gz"
+        },
+        {
+            "name": "jsontemplate-demo.html.gz",
+            "size": 586,
+            "md5": "94bde23feadeb4a705baba668dfb1d69",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/www/jsontemplate-demo.html.gz"
+        },
+        {
+            "name": "main.css.gz",
+            "size": 6203,
+            "md5": "e7b0220d6f60af13ba9f0e0d1dc190fc",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/www/main.css.gz"
+        },
+        {
+            "name": "main.js.gz",
+            "size": 24767,
+            "md5": "00cd711ff4a9f90f7fee4a1c7bceb28b",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/www/main.js.gz"
+        },
+        {
+            "name": "ota.js.gz",
+            "size": 10552,
+            "md5": "8bf2e8910d455f3da8dc2d9462406baf",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/www/ota.js.gz"
+        },
+        {
+            "name": "painter.js.gz",
+            "size": 3139,
+            "md5": "41b74b7e49cbf40a6b857614f4f10431",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/www/painter.js.gz"
+        },
+        {
+            "name": "setup.html.gz",
+            "size": 1078,
+            "md5": "02f9fd72a369ded73cc15a85a7d81595",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/www/setup.html.gz"
+        },
+        {
+            "name": "setup.js.gz",
+            "size": 1436,
+            "md5": "849ce81987602bb4c3c6cbac9e884347",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/www/setup.js.gz"
+        },
+        {
+            "name": "upload-demo.html.gz",
+            "size": 802,
+            "md5": "6bc21646511d89908a5b6c192453e34e",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/www/upload-demo.html.gz"
+        },
+        {
+            "name": "variables-demo.html.gz",
+            "size": 556,
+            "md5": "95a2ec455a8ea858a7a807fc6d0fde18",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/www/variables-demo.html.gz"
+        },
+        {
+            "name": "AP_FW_Pack.bin",
+            "size": 109466,
+            "md5": "08ea9c6154db28aa27330be0b65184d1",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/AP_FW_Pack.bin"
+        },
+        {
+            "name": "languages.json",
+            "size": 4635,
+            "md5": "23824a633f3fee5b3dd593ca73ff66c7",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/languages.json"
+        },
+        {
+            "name": "tag_md5_db.json",
+            "size": 3007,
+            "md5": "744bb9bebcafa0ea5cfa6c222dee2590",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/tag_md5_db.json"
+        },
+        {
+            "name": "update_actions.json",
+            "size": 383,
+            "md5": "82d8c5f98fde0eefabd26b3e1ce1c87d",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/update_actions.json"
+        },
+        {
+            "name": "bahnschrift20.vlw.gz",
+            "size": 2132,
+            "md5": "7c3260b8cc6f56e3943029dcaa0ed96c",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/fonts/bahnschrift20.vlw.gz"
+        },
+        {
+            "name": "bahnschrift30.vlw.gz",
+            "size": 3123,
+            "md5": "99c9bf5cfbbf706b4e19203ba362bd29",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/fonts/bahnschrift30.vlw.gz"
+        },
+        {
+            "name": "bahnschrift70.vlw.gz",
+            "size": 825,
+            "md5": "bcda7bf9ac13b29e257fc0ee25267282",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/fonts/bahnschrift70.vlw.gz"
+        },
+        {
+            "name": "calibrib16.vlw.gz",
+            "size": 6866,
+            "md5": "93790b85cf40b30e4208390d87072f02",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/fonts/calibrib16.vlw.gz"
+        },
+        {
+            "name": "calibrib30.vlw.gz",
+            "size": 3098,
+            "md5": "9e5fa45c30d5846d812f75cbce9caf1a",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/fonts/calibrib30.vlw.gz"
+        },
+        {
+            "name": "REFSAN12.vlw.gz",
+            "size": 3734,
+            "md5": "141a8632dc8513f8faf273b47bc7a09b",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/fonts/REFSAN12.vlw.gz"
+        },
+        {
+            "name": "Signika-SB.ttf",
+            "size": 184568,
+            "md5": "cfc4deb903538bd988f4955c116382d1",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/fonts/Signika-SB.ttf"
+        },
+        {
+            "name": "tahoma11.vlw.gz",
+            "size": 5137,
+            "md5": "19d476bcfb90528d37dca42b73b3369e",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/fonts/tahoma11.vlw.gz"
+        },
+        {
+            "name": "tahoma9.vlw.gz",
+            "size": 4736,
+            "md5": "cfd5c544664678a9315070855557d569",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/fonts/tahoma9.vlw.gz"
+        },
+        {
+            "name": "twcondensed20.vlw.gz",
+            "size": 789,
+            "md5": "678be16db2bcf7c3f7540350f2d493ee",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/fonts/twcondensed20.vlw.gz"
+        },
+        {
+            "name": "weathericons.ttf",
+            "size": 99564,
+            "md5": "4618f0de2a818e7ad3fe880e0b74d04a",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/fonts/weathericons.ttf"
+        },
+        {
+            "name": "README.md",
+            "size": 134,
+            "md5": "33e7c7d351d670960672c40934163892",
+            "url": "https://raw.githubusercontent.com/hexesdesu/OEPL-CN/main/ESP32_AP-Flasher/data/tagtypes/README.md"
+        }
+    ]
+}

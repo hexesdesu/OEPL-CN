@@ -1,0 +1,26 @@
+[
+    {
+        "name": "ESP32_S3_16_8_YELLOW_AP.bin",
+        "size": 1908512,
+        "md5": "243c45a6f1127cc985eef3fa3e5de5eb",
+        "url": "https://github.com/hexesdesu/OEPL-CN/releases/download/cn-3.01-yellow-r1/ESP32_S3_16_8_YELLOW_AP.bin"
+    },
+    {
+        "name": "ESP32_S3_16_8_YELLOW_AP_full.bin",
+        "size": 16711680,
+        "md5": "491f01a322a95fdffda35f94eff59cab",
+        "url": "https://github.com/hexesdesu/OEPL-CN/releases/download/cn-3.01-yellow-r1/ESP32_S3_16_8_YELLOW_AP_full.bin"
+    },
+    {
+        "name": "ESP32_S3_C6_NANO_AP.bin",
+        "size": 1900528,
+        "md5": "d2e0648c1f6ab26cc515b644f6770256",
+        "url": "https://github.com/hexesdesu/OEPL-CN/releases/download/cn-3.01-yellow-r1/ESP32_S3_C6_NANO_AP.bin"
+    },
+    {
+        "name": "ESP32_S3_C6_NANO_AP_full.bin",
+        "size": 16711680,
+        "md5": "3dd3efb47a9df06bcd012f84cb7c910d",
+        "url": "https://github.com/hexesdesu/OEPL-CN/releases/download/cn-3.01-yellow-r1/ESP32_S3_C6_NANO_AP_full.bin"
+    }
+]
