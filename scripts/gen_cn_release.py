@@ -16,6 +16,7 @@ import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
+from typing import Optional
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "hexesdesu/OEPL-CN"
@@ -47,8 +48,12 @@ def md5(path: Path) -> str:
     return h.hexdigest()
 
 
-def file_info(path: Path, name: str, url: str) -> dict:
-    return {"name": name, "size": path.stat().st_size, "md5": md5(path), "url": url}
+def file_info(path: Path, name: str, url: str, remote_path: Optional[str] = None) -> dict:
+    info = {"name": name, "size": path.stat().st_size, "md5": md5(path), "url": url}
+    if remote_path is not None:
+        # The AP update page checks and writes files by their LittleFS path.
+        info["path"] = remote_path
+    return info
 
 
 def binaries() -> list:
@@ -78,7 +83,7 @@ def filesystem() -> list:
                 f"https://raw.githubusercontent.com/{REPO}/{BRANCH}"
                 f"/ESP32_AP-Flasher/data{remote_path}"
             )
-            entries.append(file_info(path, path.name, url))
+            entries.append(file_info(path, path.name, url, remote_path))
     return entries
 
 
