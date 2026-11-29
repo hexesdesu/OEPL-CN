@@ -81,6 +81,17 @@ bash scripts/build_s2_cn.sh
 
 详见 [docs/YELLOWAP.md](docs/YELLOWAP.md)。
 
+## S3 环境恢复
+
+`ESP32_AP-Flasher/platformio.ini` 现在同时包含 `S2_CN`、C5 各环境，以及从上游 3.01 备份恢复的两个 S3 环境：
+
+- `ESP32_S3_16_8_YELLOW_AP`
+- `ESP32_S3_C6_NANO_AP`
+
+合并 C5 NimBLE 改动时，`src/ble_filter.cpp` 的辅助函数用了 `const BLEAdvertisedDevice&`，Arduino 2.x Bluedroid 的接口不是 const，导致 S3 编译失败。已把这些辅助函数改为非 const 引用，NimBLE 路径同样可用。S2_CN、两个 S3 环境均已编译通过。
+
+release 元数据 JSON 已拍平到 `firmware/`，不再保留单独的 `releases/` 目录。
+
 ## PR 策略
 
 只有满足以下条件的改动才回传上游：

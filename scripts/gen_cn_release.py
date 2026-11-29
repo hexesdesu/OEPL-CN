@@ -6,6 +6,8 @@ The AP update page expects three release assets:
   filesystem.json - WebUI files, URLs point at raw files on the main branch
   files.json      - combined inventory used by diagnostic tooling
 
+All three are written to firmware/ next to the published binaries.
+
 Usage:
   python3 scripts/gen_cn_release.py [commit-sha]
 """
@@ -95,7 +97,9 @@ def main() -> None:
             ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True
         ).strip()
 
-    out = ROOT / "releases" / TAG
+    # Release metadata lives next to the published firmware images so there is
+    # no separate releases/ tree to keep in sync.
+    out = ROOT / "firmware"
     out.mkdir(parents=True, exist_ok=True)
 
     bin_entries = binaries()

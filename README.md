@@ -14,8 +14,8 @@
 | 类别 | 型号 / 配置 | 状态 | 说明 |
 |---|---|---|---|
 | AP | ESP32-S2 Mini + ZBS243 射频（`S2_CN`） | 支持，默认 | 3.00 WebUI、无 OTA、4MB flash |
-| AP | YellowAP（ESP32-S3 + ESP32-C6） | 支持 | 上游 3.01 固件已同步，S3 app + C6 radio 均可从本仓库 OTA |
-| AP | ESP32-S3 + C6 Nano AP | 支持 | 上游 3.01 的 `ESP32_S3_C6_NANO_AP` 固件一并同步 |
+| AP | YellowAP（ESP32-S3 + ESP32-C6） | 支持 | S3 编译环境已恢复；上游 3.01 固件与 C6 radio 均可从本仓库 OTA |
+| AP | ESP32-S3 + C6 Nano AP | 支持 | `ESP32_S3_C6_NANO_AP` 编译环境已恢复，3.01 固件一并同步 |
 | AP | C6 / H2 Mini AP | 预留 | 默认不编译，配置可从 `docs/platformio.upstream.ini` 恢复 |
 | 价签 | ZBS243 | 支持 | AP 端 `AP_FW_Pack.bin` 已内置，自动刷机修复已合入 |
 | 价签 | TLSR8359 | 暂未纳入 | 待验证，见 `docs/SUPPORT_MATRIX.md` |
@@ -36,8 +36,7 @@ OEPL-CN/
 ├─ binaries/ZBS-AP/      # ZBS243 AP 固件
 ├─ binaries/YellowAP/    # 上游 3.01 YellowAP S3/S3+C6 Nano 固件
 ├─ binaries/ESP32-C6/    # C6 radio 固件与 manifest
-├─ firmware/             # 已编译好的 S2_CN 发布固件
-├─ releases/             # OEPL-CN release 元数据
+├─ firmware/             # 已编译好的发布固件与 release 元数据 JSON
 ├─ patches/              # 可回传上游的补丁
 ├─ docs/                 # 中文文档与完整上游配置备份
 ├─ scripts/              # 同步、构建与 release 元数据脚本
@@ -59,6 +58,7 @@ OEPL-CN/
 | `S2_CN_webui_fs.bin` | 仅 WebUI 文件系统分区 |
 | `bootloader.bin` / `partitions.bin` | 单独烧录时使用 |
 | `README_烧录说明.txt` | 详细烧录步骤与偏移 |
+| `binaries.json` / `filesystem.json` / `files.json` | GitHub Release 元数据，与固件同目录 |
 
 刷机前请先阅读 `firmware/README_烧录说明.txt`。
 
@@ -107,7 +107,7 @@ bash scripts/build_s2_cn.sh
 
 - 无 OTA：S2_CN 使用单 app 分区，升级需要重新烧录。
 - TLSR8359 暂未纳入支持矩阵。
-- C6/H2 AP 保留为可恢复配置，但 YellowAP 直接使用上游 3.01 发布固件，未在本仓库重新编译。
+- C6/H2 AP 仍只保留备份配置；YellowAP / S3+C6 Nano 的 S3 环境已恢复并验证可编译，但发布固件仍使用上游 3.01 预编译版本。
 - 价签 OTA（`binaries/Tag`）仍在 WebUI 中显式指向上游，避免本仓库的精简清单导致 404。
 - 上游更新后需要手动同步白名单文件，不能盲目整仓合并。
 

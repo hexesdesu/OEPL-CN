@@ -6,8 +6,8 @@
 
 - 上游：`OpenEPaperLink/OpenEPaperLink` release `3.01`（2026-11-26）
 - 本仓库 release：`cn-3.01-yellow-r1`
-- 固件未重新编译，MD5 与上游 3.01 发布资产逐一校验一致
-- 源码仍以 `ffe29875` 为基线；YellowAP 使用上游预编译二进制
+- 发布固件未重新编译，MD5 与上游 3.01 发布资产逐一校验一致
+- 源码仍以 `ffe29875` 为基线；对应 S3 编译环境已从备份恢复并验证可编译，但 release 仍使用上游预编译二进制
 
 ## 发布资产
 
@@ -31,7 +31,7 @@
 
 - `binaries/YellowAP/`：S3 app/full 与 C6 radio 资产
 - `binaries/ESP32-C6/`：WebUI 读取版本和手动烧录用
-- `releases/cn-3.01-yellow-r1/`：release 元数据
+- `firmware/` 中的 `binaries.json`、`filesystem.json`、`files.json`：release 元数据，与固件同目录
 
 ## 地址更新
 
@@ -61,4 +61,4 @@ AP 固件与 WebUI 的默认 repo 已统一为 `hexesdesu/OEPL-CN`：
 python3 scripts/gen_cn_release.py <commit-sha>
 ```
 
-脚本会读取 `binaries/YellowAP/` 和 `ESP32_AP-Flasher/data/`，写入 `releases/cn-3.01-yellow-r1/`。发布 release 时需要上传该目录下的三个 JSON，以及 `binaries/YellowAP/` 中的全部固件资产。
+脚本会读取 `binaries/YellowAP/` 和 `ESP32_AP-Flasher/data/`，写入 `firmware/`。发布 release 时需要上传 `firmware/` 下的三个 JSON，以及 `binaries/YellowAP/` 中的全部固件资产。

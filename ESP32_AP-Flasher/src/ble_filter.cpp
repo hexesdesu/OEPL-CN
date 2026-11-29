@@ -26,7 +26,7 @@
 uint8_t* Mirrorbuffer;
 
 // NimBLE and Bluedroid expose advertisements slightly differently.
-static const uint8_t* BLE_advAddr(const BLEAdvertisedDevice& dev) {
+static const uint8_t* BLE_advAddr(BLEAdvertisedDevice& dev) {
 #ifdef OEPL_USE_NIMBLE
     return dev.getAddress().getVal();
 #else
@@ -34,7 +34,7 @@ static const uint8_t* BLE_advAddr(const BLEAdvertisedDevice& dev) {
 #endif
 }
 
-static int BLE_advPayloadLen(const BLEAdvertisedDevice& dev) {
+static int BLE_advPayloadLen(BLEAdvertisedDevice& dev) {
 #ifdef OEPL_USE_NIMBLE
     return dev.getPayload().size();
 #else
@@ -42,7 +42,7 @@ static int BLE_advPayloadLen(const BLEAdvertisedDevice& dev) {
 #endif
 }
 
-static const uint8_t* BLE_advPayload(const BLEAdvertisedDevice& dev) {
+static const uint8_t* BLE_advPayload(BLEAdvertisedDevice& dev) {
 #ifdef OEPL_USE_NIMBLE
     return dev.getPayload().data();
 #else
@@ -50,7 +50,7 @@ static const uint8_t* BLE_advPayload(const BLEAdvertisedDevice& dev) {
 #endif
 }
 
-static int BLE_advManufacturerData(const BLEAdvertisedDevice& dev, uint8_t* out, int maxLen) {
+static int BLE_advManufacturerData(BLEAdvertisedDevice& dev, uint8_t* out, int maxLen) {
     if (!dev.haveManufacturerData()) return 0;
     const std::string md = dev.getManufacturerData();
     if ((int)md.size() > maxLen) return 0;

@@ -15,8 +15,7 @@
 | `binaries/ZBS-AP/` | ZBS243 AP 固件 |
 | `binaries/YellowAP/` | 上游 3.01 YellowAP / S3+C6 Nano 固件 |
 | `binaries/ESP32-C6/` | C6 radio 固件与 manifest，供 WebUI 更新使用 |
-| `firmware/` | 已编译的 S2_CN 发布固件 |
-| `releases/` | OEPL-CN GitHub Release 元数据 |
+| `firmware/` | 已编译的发布固件，以及 `binaries.json` / `filesystem.json` / `files.json` release 元数据 |
 | `patches/` | 可回传上游的补丁 |
 | `resources/` | WebUI/字体等构建资源 |
 | `oepl-*.h`、`tag_types.h` | OEPL 协议与价签定义，必须保留 |
@@ -42,7 +41,7 @@
 
 ## 特别说明
 
-- `ESP32_AP-Flasher/platformio.ini` 已被精简为 `[env]` + `[env:S2_CN]`。
+- `ESP32_AP-Flasher/platformio.ini` 当前包含 `[env]`、`S2_CN`、两个 S3 环境（YellowAP / S3+C6 Nano）以及 C5 各环境。
 - 完整上游配置保存在 `docs/platformio.upstream.ini`，需要恢复其他 AP 环境时可以参考。
 - `s2_no_ota.csv` 保留在 `ESP32_AP-Flasher/`，是无 OTA 分区表。
 - 根目录 `.gitignore` 已加入白名单，确保 `firmware/*.bin`、`binaries/ZBS-AP/*.bin`、`binaries/YellowAP/*.bin`、`binaries/ESP32-C6/*.bin` 和 `ESP32_AP-Flasher/data/AP_FW_Pack.bin` 能正常入库。
