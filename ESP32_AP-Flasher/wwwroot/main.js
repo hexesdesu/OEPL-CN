@@ -861,7 +861,7 @@ $('#cfgautoupdate').onclick = async function () {
 	formData.append("mac", mac);
 	formData.append("alias", $('#cfgalias').value);
 
-	var repo = apConfig.repo || 'OpenEPaperLink/OpenEPaperLink';
+	var repo = apConfig.repo || 'hexesdesu/OEPL-CN';
 	var infourl = "https://raw.githubusercontent.com/" + repo + "/master/binaries/Tag/tagotaversions.json";
 	var info = "";
 	await fetch(infourl, { method: 'GET' }).then(await function (response) { return response.json(); }).then(await function (json) { info = json; });
@@ -1672,8 +1672,8 @@ $('#activefilter').addEventListener('click', (event) => {
 const downloadTagtype = async (hwtype, fromAp) => {
 	try {
 		console.log("download tagtype " + hwtype);
-		let repo = apConfig.repo || 'OpenEPaperLink/OpenEPaperLink';
-		let url = fromAp ? "http://" + fromAp + "/tagtypes/" + hwtype + ".json" : "https://raw.githubusercontent.com/" + repo + "/master/resources/tagtypes/" + hwtype + ".json";
+		let repo = apConfig.repo || 'hexesdesu/OEPL-CN';
+		let url = fromAp ? "http://" + fromAp + "/tagtypes/" + hwtype + ".json" : "https://raw.githubusercontent.com/" + repo + "/main/resources/tagtypes/" + hwtype + ".json";
 		console.log(url);
 
 		const response = await fetch(url);
@@ -2192,7 +2192,7 @@ function dbFetchLog() {
 function dbCheckRelease() {
 	if (!sysInfo.buildversion) return;
 	dbReleaseChecked = true;
-	const repo = apConfig.repo || 'OpenEPaperLink/OpenEPaperLink';
+	const repo = apConfig.repo || 'hexesdesu/OEPL-CN';
 	const key = 'latestRelease:' + repo;
 	try {
 		const cached = JSON.parse(localStorage.getItem(key) || 'null');

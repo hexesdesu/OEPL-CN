@@ -39,7 +39,8 @@ bash scripts/sync_upstream.sh ../oepl_fork
 - `ESP32_AP-Flasher/wwwroot/`
 - `ESP32_AP-Flasher/data/`
 - 根目录的 `oepl-*.h` 和 `tag_types.h`
-- `Tag_Flasher/`、`resources/`、`binaries/ZBS-AP/`
+- `Tag_Flasher/`、`resources/README.md`、`binaries/ZBS-AP/`
+- `resources/tagtypes/` 只同步白名单 ID，见 `docs/TAG_TYPES.md`
 
 脚本**不会覆盖**：
 
@@ -57,6 +58,17 @@ bash scripts/build_s2_cn.sh
 确认 `S2_CN` 仍然编译通过。
 
 ---
+
+## tagtype 源地址改动
+
+为了让 AP 使用 OEPL-CN 精简后的 tagtype 定义，已修改：
+
+- `ESP32_AP-Flasher/src/tag_db.cpp`：默认 repo 改为 `hexesdesu/OEPL-CN`
+- `ESP32_AP-Flasher/src/od_session.cpp`：tagtype 下载分支由 `master` 改为 `main`
+- `ESP32_AP-Flasher/wwwroot/main.js`：WebUI 按需下载使用 OEPL-CN / `main`
+- `ESP32_AP-Flasher/wwwroot/ota.js`：批量更新 tagtype 使用 OEPL-CN / `main`
+
+这些改动属于下游发行定制，不建议回传上游。
 
 ## PR 策略
 

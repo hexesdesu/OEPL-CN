@@ -43,3 +43,4 @@
 - 完整上游配置保存在 `docs/platformio.upstream.ini`，需要恢复其他 AP 环境时可以参考。
 - `s2_no_ota.csv` 保留在 `ESP32_AP-Flasher/`，是无 OTA 分区表。
 - 根目录 `.gitignore` 已加入白名单，确保 `firmware/*.bin`、`binaries/ZBS-AP/*.bin` 和 `ESP32_AP-Flasher/data/AP_FW_Pack.bin` 能正常入库。
+- `resources/tagtypes/` 从上游 114 个定义精简为 74 个，编号不变；同步脚本只拉取白名单，见 `TAG_TYPES.md`。

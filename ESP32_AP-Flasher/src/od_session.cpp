@@ -597,7 +597,7 @@ static bool odTemplateContent(uint8_t templateType, JsonArray contentids) {
     snprintf(path, sizeof(path), "/tagtypes/%02X.json", templateType);
     if (!contentFS->exists(path)) {
         HTTPClient http;
-        http.begin("https://raw.githubusercontent.com/" + config.repo + "/master/resources/tagtypes/" + String(path + 10));
+        http.begin("https://raw.githubusercontent.com/" + config.repo + "/main/resources/tagtypes/" + String(path + 10));
         http.setTimeout(5000);
         if (http.GET() == 200) {
             LockedFile f(path, "w");

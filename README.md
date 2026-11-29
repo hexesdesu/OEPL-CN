@@ -20,6 +20,7 @@
 | 内容卡 | QR / RSS / NFC URL / 时间戳 / 时间原始数据 | 开启 | 适合国内使用 |
 | 内容卡 | Google 日历 / 电价 / Buienradar | 关闭 | 国内不可用或无意义 |
 | NFC | NTAG I²C NDEF URL | 支持 | 手机“碰一碰”读 URL，不是传统扫码 |
+| tagtype 定义 | Solum / M3 / Hanshow（含 TLSR）+ ConfigMode | 支持 | 共 74 项，原始 hwType 不变，从 OEPL-CN/main 拉取 |
 
 ---
 

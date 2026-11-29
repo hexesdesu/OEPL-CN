@@ -1,4 +1,4 @@
-var repo = apConfig.repo || 'OpenEPaperLink/OpenEPaperLink';
+var repo = apConfig.repo || 'hexesdesu/OEPL-CN';
 var repoUrl = 'https://api.github.com/repos/' + repo + '/releases';
 
 const $ = document.querySelector.bind(document);
@@ -841,7 +841,7 @@ async function fetchAndCheckTagtypes(cleanup) {
             // local copy must not stop the check for the types after it.
             if (check) {
                 try {
-                    let githubUrl = "https://raw.githubusercontent.com/" + repo + "/master/resources/tagtypes/" + filename;
+                    let githubUrl = "https://raw.githubusercontent.com/" + repo + "/main/resources/tagtypes/" + filename;
 
                     const localResponse = await fetch(`/tagtypes/${filename}`);
                     const localJson = localResponse.ok ? await localResponse.json() : {};

@@ -44,3 +44,16 @@ ZBS243 价签上的 NFC 是 NTAG I²C 芯片，手机“碰一碰”读取的是
 4. 如需 NFC 唤醒，还需 `CAPABILITY_NFC_WAKE=0x80`。
 
 本仓库的 `S2_CN` 已经开启 `CONTENT_NFCLUT`。
+
+## tagtype 定义
+
+| 分组 | 状态 | 说明 |
+|---|---|---|
+| Solum M2 / 早期 Solum | 保留 | `00 01 02 03 04 05 11 12 22 26` |
+| Solum M3 / nRF 兼容型号 | 保留 | `28`–`4F`、`53`、`90`–`93` 中的 M3 定义 |
+| Hanshow（含 TLSR 型） | 保留 | `54`–`71` 中的 HS/TLSR 定义 |
+| ConfigMode / 段码屏 | 保留 | `F0`、`FA` |
+| Chroma / Gicisky / GFSK / TFT / 示例 | 移除 | 共删除 40 项 |
+
+完整清单和原因见 [TAG_TYPES.md](TAG_TYPES.md)。
+

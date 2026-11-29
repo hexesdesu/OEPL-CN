@@ -19,6 +19,7 @@ FILES=(
   tag_types.h
   ESP32_AP-Flasher/CMakeLists.txt
   ESP32_AP-Flasher/gzip_wwwfiles.py
+  resources/README.md
 )
 
 DIRS=(
@@ -29,7 +30,6 @@ DIRS=(
   ESP32_AP-Flasher/wwwroot
   ESP32_AP-Flasher/data
   Tag_Flasher
-  resources
   binaries/ZBS-AP
 )
 
@@ -48,6 +48,25 @@ for d in "${DIRS[@]}"; do
     echo "同步目录: $d"
   fi
 done
+
+TAGTYPE_KEEP=(
+  00 01 02 03 04 05 11 12 22 26
+  28 29 2A 2B 2C 2D 2E 2F
+  30 31 32 33 34 35 36 37 38 3C
+  40 41 42 43 44 45 46 47 48 49 4A 4B 4C 4D 4E 4F
+  53 90 91 92 93
+  54 55 56 57 58 59 5A 60 61 62 63 66 67 68 69 6A 6B 6C 6D 6E 6F 70 71
+  F0 FA
+)
+
+mkdir -p "$ROOT/resources/tagtypes"
+for id in "${TAGTYPE_KEEP[@]}"; do
+  src="$UPSTREAM/resources/tagtypes/$id.json"
+  if [ -f "$src" ]; then
+    cp "$src" "$ROOT/resources/tagtypes/$id.json"
+  fi
+done
+echo "同步 tagtype: ${#TAGTYPE_KEEP[@]} 个白名单文件（未删除本地其他文件）"
 
 echo
 echo "同步完成。"
