@@ -17,6 +17,8 @@
 | AP | YellowAP（ESP32-S3 + ESP32-C6） | 支持 | S3 编译环境已恢复；上游 3.01 固件与 C6 radio 均可从本仓库 OTA |
 | AP | ESP32-S3 + C6 Nano AP | 支持 | `ESP32_S3_C6_NANO_AP` 编译环境已恢复，3.01 固件一并同步 |
 | AP | S3 USB Dongle N16R8（BLE_ONLY） | 支持（源码） | 纯 BLE 下发，可本地编译；暂不发布固件，见 `docs/S3USB_DONGLE.md` |
+| AP | ESP32-C5（BLE_ONLY，无屏） | 支持（源码） | `BLE_ONLY_C5_N16R8`，纯 BLE，见 `docs/ESP32-C5.md` |
+| AP | ESP32-C5-LCD-2.73（带状态屏） | 支持（源码） | `BLE_ONLY_C5LCD_N32R8`，板载 LCD 直读 AP 状态，见 `docs/ESP32-C5.md` |
 | AP | S3 USB Dongle 外挂 C6 / H2 / TLSR | 预留 | 引脚契约已写入 ini 注释，等载板实现并验证后启用 |
 | AP | C6 / H2 Mini AP | 预留 | 默认不编译，配置可从 `docs/platformio.upstream.ini` 恢复 |
 | 价签 | ZBS243 | 支持 | AP 端 `AP_FW_Pack.bin` 已内置，自动刷机修复已合入 |
@@ -40,9 +42,13 @@ OEPL-CN/
 ├─ binaries/ESP32-C6/    # C6 radio 固件与 manifest
 ├─ firmware/             # 已编译好的发布固件与 release 元数据 JSON
 ├─ patches/              # 可回传上游的补丁
-├─ docs/                 # 中文文档与完整上游配置备份
+├─ docs/                 # 中文文档与完整上游配置备份（含 ESP32-C5.md）
 ├─ scripts/              # 同步、构建与 release 元数据脚本
 └─ UPSTREAM.md           # 上游基线与同步策略
+
+ESP32-C5 相关源码在 `ESP32_AP-Flasher/` 内：板定义 `boards/esp32-c5-*.json`、
+状态面板 `src/status_display.cpp`、TFT_eSPI 端口补丁 `scripts/tft_espi_c5/` 与
+`scripts/patch_tft_espi_c5.py`、C5 模拟器 `emulator/`。详见 `docs/ESP32-C5.md`。
 ```
 
 详细保留/删除清单见 [docs/STRUCTURE.md](docs/STRUCTURE.md)。
@@ -89,6 +95,16 @@ bash scripts/build_s2_cn.sh
 
 输出仍在 `ESP32_AP-Flasher/.pio/build/S2_CN/` 下，脚本会打印路径，不会自动覆盖 `firmware/` 里的发布文件。
 
+ESP32-C5 环境直接用 PlatformIO 编译（不发布现成固件）：
+
+```bash
+cd ESP32_AP-Flasher
+pio run -e BLE_ONLY_C5_N16R8        # 无屏 C5
+pio run -e BLE_ONLY_C5LCD_N32R8     # 带 LCD 状态屏的 C5
+```
+
+板卡引脚、烧录偏移（bootloader 在 `0x2000`）、LittleFS、LCD 面板与 BLE 价签说明见 [docs/ESP32-C5.md](docs/ESP32-C5.md)。
+
 ---
 
 ## 与上游的关系
@@ -108,6 +124,7 @@ bash scripts/build_s2_cn.sh
 ## 已知限制
 
 - 无 OTA：S2_CN 使用单 app 分区，升级需要重新烧录。
+- ESP32-C5 环境只提供源码，不发布现成固件；5 GHz Wi-Fi 尚未实机验证。C5LCD 刷机后若屏幕无内容，拔插一次 USB 重新上电，详见 `docs/ESP32-C5.md`。
 - TLSR8359 暂未纳入支持矩阵。
 - C6/H2 AP 仍只保留备份配置；YellowAP / S3+C6 Nano 的 S3 环境已恢复并验证可编译，但发布固件仍使用上游 3.01 预编译版本。
 - 价签 OTA（`binaries/Tag`）仍在 WebUI 中显式指向上游，避免本仓库的精简清单导致 404。
