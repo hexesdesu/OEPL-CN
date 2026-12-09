@@ -400,8 +400,27 @@ static void drawPage(bool force) {
 static void statusDisplayTask(void* parameter) {
     bool forceDraw = true;
     uint32_t lastDraw = 0;
+    const uint32_t taskStart = millis();
+    bool bootReinitDone = false;
 
     for (;;) {
+        // esptool's RTS reset does not always fully reset the LCD and the
+        // CH32V003 IO expander: after flashing the panel can stay lit but
+        // blank until USB is unplugged and replugged. Re-assert LCD_RST and
+        // re-init once, shortly after boot, so a plain flash is enough.
+        if (!bootReinitDone && millis() - taskStart >= 3000) {
+            bootReinitDone = true;
+            lcdResetViaExpander();
+            statusTft.init();
+            statusTft.setRotation(0);
+            // init() leaves the ILI9488 GRAM undefined. The differential
+            // refresh only repaints the rows that carry text, so without a
+            // full clear the area below the last text line shows random
+            // pixels / residue from the previous frame.
+            statusTft.fillScreen(TFT_BLACK);
+            titleDirty = true;
+            forceDraw = true;
+        }
         pollButtons(forceDraw);
         if (forceDraw || millis() - lastDraw >= 2000) {
             // A page switch must repaint the title band even if the text matches.

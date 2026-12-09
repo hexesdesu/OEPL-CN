@@ -293,6 +293,13 @@ class MyClientCallback : public BLEClientCallbacks {
     }
 
 #ifdef OEPL_USE_NIMBLE
+    void onConnectFail(NimBLEClient* pclient, int reason) override {
+        const std::string peer = pclient->getPeerAddress().toString();
+        Serial.printf("BLE onConnectFail reason=%d peer=%s\r\n", reason, peer.c_str());
+    }
+#endif
+
+#ifdef OEPL_USE_NIMBLE
     void onDisconnect(NimBLEClient* pclient, int reason) override {
 #else
     void onDisconnect(BLEClient* pclient) override {
@@ -311,8 +318,19 @@ enum BLE_CONNECTION_TYPE {
 
 static bool BLE_connectSession(uint8_t addr[8], BLE_CONNECTION_TYPE conn_type) {
     BLE_err_counter = 0;
+#ifdef OEPL_USE_NIMBLE
+    // addr[0..5] is already in normal, human-readable MAC order (as produced by
+    // BLE_filter_add_device()). NimBLEAddress(uint8_t[6], type) expects that
+    // order and reverses it internally into NimBLE's native representation.
+    // Passing the reversed temp_Address here doubled the reversal and made us
+    // connect to the byte-reversed MAC, which always timed out after 30 s.
+    uint8_t peerNormal[6] = {addr[0], addr[1], addr[2], addr[3], addr[4], addr[5]};
+    BLEAddress peerAddress(peerNormal, BLE_ADDR_PUBLIC);
+    Serial.printf("BLE Connecting to: %s\r\n", peerAddress.toString().c_str());
+#else
     uint8_t temp_Address[] = {addr[5], addr[4], addr[3], addr[2], addr[1], addr[0]};
     Serial.printf("BLE Connecting to: %02X:%02X:%02X:%02X:%02X:%02X\r\n", addr[5], addr[4], addr[3], addr[2], addr[1], addr[0]);
+#endif
     static MyClientCallback clientCallback;
 #ifdef OEPL_USE_NIMBLE
     // pClient is created by BLE_connect() before the guard is armed.
@@ -336,7 +354,7 @@ static bool BLE_connectSession(uint8_t addr[8], BLE_CONNECTION_TYPE conn_type) {
     pClient->setClientCallbacks(&clientCallback);
 #endif
 #ifdef OEPL_USE_NIMBLE
-    if (!pClient->connect(BLEAddress(temp_Address, BLE_ADDR_PUBLIC))) {
+    if (!pClient->connect(peerAddress)) {
 #else
     if (!pClient->connect(BLEAddress(temp_Address))) {
 #endif
